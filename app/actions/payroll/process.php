@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/includes/pajak.php';
 
 requireAuth();
 $user = currentUser();
-if ($user['role'] !== 'ADMIN') {
+if (!in_array($user['role'], ['ADMIN', 'HR'], true)) {
     http_response_code(403);
     die('Akses ditolak.');
 }
@@ -21,7 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $bulan = filter_input(INPUT_POST, 'bulan', FILTER_VALIDATE_INT);
 $tahun = filter_input(INPUT_POST, 'tahun', FILTER_VALIDATE_INT);
 $statusPayroll = ($_POST['simpan_sebagai_draft'] ?? '') === '1' ? 'Draft' : 'Processed';
+if ($user['role'] === 'HR') {
+    $statusPayroll = 'Draft';
+}
 $modeKoreksi = ($_POST['mode_koreksi'] ?? '') === '1';
+if ($user['role'] === 'HR' && $modeKoreksi) {
+    $_SESSION['error'] = 'HR hanya dapat membuat atau menghitung ulang payroll Draft.';
+    header('Location: /?page=payroll/proses');
+    exit;
+}
 
 if (!$bulan || !$tahun) {
     $_SESSION['error'] = 'Periode tidak valid.';

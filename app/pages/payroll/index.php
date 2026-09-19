@@ -35,7 +35,7 @@ $bulanList = [
         <h1 class="page-title mb-1">Penggajian</h1>
         <p class="text-secondary mb-0">Kelola proses dan status payroll perusahaan</p>
     </div>
-    <?php if ($user['role'] === 'ADMIN'): ?>
+    <?php if (in_array($user['role'], ['ADMIN', 'HR'], true)): ?>
         <a href="/?page=payroll/proses" class="btn btn-primary">
             <i class="bi bi-gear-fill me-1"></i> Proses Payroll Baru
         </a>
@@ -177,7 +177,7 @@ if ($user['role'] === 'PEMIMPIN') {
                                     <a href="/?page=payroll/detail&id=<?= $row['id'] ?>" class="btn btn-sm btn-outline-primary" title="Lihat Slip Gaji">
                                         <i class="bi bi-receipt"></i> <?= $row['status'] === 'Draft' ? 'Detail' : 'Slip' ?>
                                     </a>
-                                    <?php if ($user['role'] === 'ADMIN' && $row['status'] === 'Draft'): ?>
+                                    <?php if (in_array($user['role'], ['ADMIN', 'HR'], true) && $row['status'] === 'Draft'): ?>
                                         <a href="/?page=payroll/proses&bulan=<?= $bulan ?>&tahun=<?= $tahun ?>" class="btn btn-sm btn-outline-warning mt-1" title="Hitung ulang Draft">
                                             <i class="bi bi-pencil-square"></i> Ubah Draft
                                         </a>

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/includes/auth.php';
 
 requireAuth();
 $user = currentUser();
-if ($user['role'] !== 'ADMIN') {
+if (!in_array($user['role'], ['ADMIN', 'HR'], true)) {
     http_response_code(403);
     die('Akses ditolak.');
 }
@@ -69,11 +69,18 @@ unset($_SESSION['error']);
                         <input type="number" class="form-control" id="tahun" name="tahun" value="<?= $tahunSaatIni ?>" required min="2020" max="2099">
                     </div>
 
-                    <div class="form-check form-switch border rounded p-3 mb-4">
-                        <input class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="simpan_sebagai_draft" name="simpan_sebagai_draft" value="1" checked>
-                        <label class="form-check-label fw-semibold" for="simpan_sebagai_draft">Simpan sebagai Draft</label>
-                        <div class="form-text ms-0">Draft dapat diubah dengan memperbarui data absensi atau master data, lalu menjalankan ulang payroll untuk periode ini. Matikan toggle untuk mengunci hasil sebagai <em>Processed</em>.</div>
-                    </div>
+                    <?php if ($user['role'] === 'HR'): ?>
+                        <input type="hidden" name="simpan_sebagai_draft" value="1">
+                        <div class="alert alert-warning mb-4">
+                            Payroll HR akan selalu disimpan sebagai <strong>Draft</strong>. Pemrosesan menjadi <em>Processed</em> dilakukan oleh ADMIN atau PEMIMPIN.
+                        </div>
+                    <?php else: ?>
+                        <div class="form-check form-switch border rounded p-3 mb-4">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="simpan_sebagai_draft" name="simpan_sebagai_draft" value="1" checked>
+                            <label class="form-check-label fw-semibold" for="simpan_sebagai_draft">Simpan sebagai Draft</label>
+                            <div class="form-text ms-0">Draft dapat diubah dengan memperbarui data absensi atau master data, lalu menjalankan ulang payroll untuk periode ini. Matikan toggle untuk mengunci hasil sebagai <em>Processed</em>.</div>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary btn-lg">
